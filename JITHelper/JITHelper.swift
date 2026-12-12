@@ -16,8 +16,8 @@
 
 import Foundation
 import ExtensionFoundation
-// StikJIT ships a device-only framework, so it is built in only for devices.
-#if !targetEnvironment(simulator)
+// StikJIT ships only an iOS device framework, so it is built in only for iOS devices.
+#if os(iOS) && !targetEnvironment(simulator)
 import StikJIT
 #endif
 
@@ -59,10 +59,7 @@ final class JITHelperService: NSObject, JITHelperProtocol {
     }
 
     func enableJIT(_ pid: Int32, pairingData: Data, forceScript: Bool, completion: @escaping (Bool, String?) -> Void) {
-#if targetEnvironment(simulator)
-        // The StikJIT framework has no simulator slice and the Simulator has no debugger to attach.
-        completion(false, NSLocalizedString("Built-in StikJIT needs a real iPhone or iPad. It does not work in the Simulator.", comment: "JITHelper"))
-#else
+#if os(iOS) && !targetEnvironment(simulator)
         jitQueue.async {
             let fileManager = FileManager.default
             let temporaryFile = fileManager.temporaryDirectory
@@ -92,6 +89,9 @@ final class JITHelperService: NSObject, JITHelperProtocol {
                 completion(false, error.localizedDescription)
             }
         }
+#else
+        // There is no StikJIT framework for the Simulator or for visionOS.
+        completion(false, NSLocalizedString("Built-in StikJIT needs a real iPhone or iPad. It does not work in the Simulator or on visionOS.", comment: "JITHelper"))
 #endif
     }
 

@@ -18,7 +18,7 @@ import SwiftUI
 
 struct UTMSettingsView: View {
     @Environment(\.presentationMode) private var presentationMode: Binding<PresentationMode>
-    #if WITH_JIT
+    #if os(iOS) && WITH_JIT
     @State private var showJITStatus = false
     #endif
     
@@ -42,7 +42,7 @@ struct UTMSettingsView: View {
                             presentationMode.wrappedValue.dismiss()
                         }
                     }
-                    #if WITH_JIT
+                    #if os(iOS) && WITH_JIT
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button {
                             showJITStatus = true
@@ -52,7 +52,7 @@ struct UTMSettingsView: View {
                     }
                     #endif
                 }
-                #if WITH_JIT
+                #if os(iOS) && WITH_JIT
                 .sheet(isPresented: $showJITStatus) {
                     JITStatusView()
                 }

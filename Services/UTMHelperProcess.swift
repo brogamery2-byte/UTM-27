@@ -103,7 +103,7 @@ final class UTMHelperProcess {
 
     /// Launch the built-in JIT helper and connect to it
     static func launchJIT() async throws -> UTMHelperProcess {
-        guard isJITSupported, #available(iOS 17.4, *) else {
+        guard isJITSupported, #available(iOS 17.4, visionOS 26, *) else {
             throw UTMHelperProcessError.unsupported
         }
         return try await launch(appExtensionPoint: .jitHelper)
