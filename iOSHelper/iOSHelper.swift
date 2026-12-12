@@ -23,6 +23,8 @@ import ExtensionFoundation
 /// through the bookmarks it is passed, but QEMU is loaded into the helper itself as iOS cannot
 /// spawn processes. A QEMU tool can run once per process, so the helper exits when its
 /// connection ends and the app launches a new one for the next tool.
+///
+/// Built-in StikJIT runs in its own `JITHelper` extension, because an app cannot debug itself.
 @main
 final class iOSHelper: AppExtension {
     required init() {

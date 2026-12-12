@@ -28,7 +28,17 @@ extension AppExtensionPoint {
     }
 }
 
-/// A helper extension process that runs a QEMU tool once for the app.
+@available(iOS 17.4, *)
+extension AppExtensionPoint {
+    /// Hosts the helper that enables JIT for the app with StikJIT
+    @Definition
+    static var jitHelper: AppExtensionPoint {
+        Name("jit-helper")
+        UserInterface(false)
+    }
+}
+
+/// A helper extension process for the app, either the QEMU helper or the JIT helper.
 ///
 /// Helpers run one at a time: the system hands out a helper process that is still going away
 /// to a launch that comes too soon after it, and each process can run QEMU only once.
@@ -40,6 +50,20 @@ final class UTMHelperProcess {
         return false
         #else
         if #available(iOS 26, *) {
+            return true
+        } else {
+            return false
+        }
+        #endif
+    }
+
+    /// The built-in JIT helper exists in this build and can run on this system
+    static var isJITSupported: Bool {
+        #if os(visionOS)
+        // visionOS installs extensions only for Apple's extension points, so the helper is not built
+        return false
+        #else
+        if #available(iOS 17.4, *) {
             return true
         } else {
             return false
@@ -69,14 +93,27 @@ final class UTMHelperProcess {
         invalidate()
     }
 
-    /// Launch a helper and connect to it, waiting for any helper that is still running
-    static func launch() async throws -> UTMHelperProcess {
+    /// Launch the QEMU helper and connect to it, waiting for any helper that is still running
+    static func launchQEMU() async throws -> UTMHelperProcess {
         guard isSupported, #available(iOS 26, visionOS 26, *) else {
             throw UTMHelperProcessError.unsupported
         }
+        return try await launch(appExtensionPoint: .qemuHelper)
+    }
+
+    /// Launch the built-in JIT helper and connect to it
+    static func launchJIT() async throws -> UTMHelperProcess {
+        guard isJITSupported, #available(iOS 17.4, *) else {
+            throw UTMHelperProcessError.unsupported
+        }
+        return try await launch(appExtensionPoint: .jitHelper)
+    }
+
+    @available(iOS 17.4, visionOS 26, *)
+    private static func launch(appExtensionPoint: AppExtensionPoint) async throws -> UTMHelperProcess {
         await gate.acquire()
         do {
-            let monitor = try await AppExtensionPoint.Monitor(appExtensionPoint: .qemuHelper)
+            let monitor = try await AppExtensionPoint.Monitor(appExtensionPoint: appExtensionPoint)
             guard let identity = monitor.identities.first else {
                 throw UTMHelperProcessError.notFound
             }
@@ -107,7 +144,11 @@ final class UTMHelperProcess {
         isInvalidated = true
         // this exit is the one asked for
         connection.interruptionHandler = nil
-        (connection.remoteObjectProxy as? QEMUHelperProtocol)?.terminate()
+        if let proxy = connection.remoteObjectProxy as? QEMUHelperProtocol {
+            proxy.terminate()
+        } else if let proxy = connection.remoteObjectProxy as? JITHelperProtocol {
+            proxy.terminate()
+        }
         await exit.wait(timeout: Self.exitTimeout)
         connection.invalidate()
         invalidation()

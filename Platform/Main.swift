@@ -70,6 +70,9 @@ class Main {
             logger.info("MEM: successfully removed memory limits")
         }
         #endif
+        #if os(iOS) && WITH_JIT
+        UTMJITController.prepareStorage()
+        #endif
         // do patches
         UTMPatches.patchAll()
         #if os(iOS) || os(visionOS)

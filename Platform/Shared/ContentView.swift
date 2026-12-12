@@ -105,26 +105,10 @@ struct ContentView: View {
             #if !os(visionOS)
             IQKeyboardManager.shared.enable = true
             #endif
-            #if WITH_JIT
+            #if os(iOS) && WITH_JIT
             if !Main.jitAvailable {
                 data.busyWorkAsync {
-                    let jitStreamerAttach = UserDefaults.standard.bool(forKey: "JitStreamerAttach")
-                    if jitStreamerAttach {
-                        try await data.jitStreamerAttach()
-                        return
-                    }
-
-                    #if canImport(AltKit)
-                    if await data.isAltServerCompatible {
-                        try await data.startAltJIT()
-                        return
-                    }
-                    #endif
-
-                    // ignore error when we are running on a HV only build
-                    if !UTMCapabilities.current.contains(.hasHypervisorSupport) {
-                        throw NSLocalizedString("Your version of iOS does not support running VMs while unmodified. You must either run UTM while jailbroken or with a remote debugger attached. See https://getutm.app/install/ for more details.", comment: "ContentView")
-                    }
+                    try await UTMJITController.shared.enableIfNeeded()
                 }
             }
             #endif

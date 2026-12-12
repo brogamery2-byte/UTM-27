@@ -32,6 +32,9 @@
 #include <sys/sysctl.h>
 #include <TargetConditionals.h>
 #include <unistd.h>
+#if TARGET_OS_IOS && defined(WITH_JIT)
+#include <IOKit/IOKitLib.h>
+#endif
 #include "UTMJailbreak.h"
 
 struct cs_blob_index {
@@ -92,7 +95,7 @@ static void *exception_handler(void *argument) {
     return NULL;
 }
 
-static bool jb_has_debugger_attached(void) {
+bool jb_has_debugger_attached(void) {
     int flags;
     return !csops(getpid(), CS_OPS_STATUS, &flags, sizeof(flags)) && flags & CS_DEBUGGED;
 }
@@ -189,6 +192,33 @@ static NSDictionary *cached_app_entitlements(void) {
         entitlements = app_entitlements();
     }
     return entitlements;
+}
+
+bool jb_has_get_task_allow(void) {
+#if TARGET_OS_OSX || !defined(WITH_JIT)
+    return false;
+#else
+    NSDictionary *entitlements = cached_app_entitlements();
+    return [entitlements[@"get-task-allow"] boolValue];
+#endif
+}
+
+bool jb_is_txm_present(void) {
+#if TARGET_OS_IOS && defined(WITH_JIT)
+    io_registry_entry_t entry = IORegistryEntryFromPath(kIOMasterPortDefault, "IODeviceTree:/chosen/memory-map");
+    if (entry == 0) {
+        return false;
+    }
+    CFTypeRef keysValue = IORegistryEntryCreateCFProperty(entry, CFSTR("keys"), kCFAllocatorDefault, 0);
+    IOObjectRelease(entry);
+    if (keysValue == NULL) {
+        return false;
+    }
+    NSArray *keys = CFBridgingRelease(keysValue);
+    return [keys containsObject:@"TXM"];
+#else
+    return false;
+#endif
 }
 
 bool jb_has_jit_entitlement(void) {

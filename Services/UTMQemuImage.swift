@@ -52,7 +52,7 @@ import Foundation
 
     private static func makeProcess() async throws -> UTMQemuImage {
         #if os(iOS) || os(visionOS)
-        return UTMQemuImage(helper: try await UTMHelperProcess.launch())
+        return UTMQemuImage(helper: try await UTMHelperProcess.launchQEMU())
         #else
         return UTMQemuImage()
         #endif

@@ -3245,7 +3245,36 @@
 			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
-			<string>JitStreamer</string>
+			<string>JIT</string>
+			<key>FooterText</key>
+			<string>Choose how UTM gets JIT. StikDebug opens the StikDebug app. Built-in StikJIT uses UTM's own helper and needs iOS 17.4 or later. Tap the JIT Status button in the top right of Settings to import a pairing file.</string>
+			<key>ExcludeTargets</key>
+			<array>
+				<string>iOS-Remote</string>
+				<string>iOS-SE</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>JIT Method</string>
+			<key>Key</key>
+			<string>JITMethod</string>
+			<key>DefaultValue</key>
+			<string>wait</string>
+			<key>Titles</key>
+			<array>
+				<string>Wait for Debugger</string>
+				<string>StikDebug</string>
+				<string>Built-in StikJIT</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>wait</string>
+				<string>stikdebug</string>
+				<string>stikjit</string>
+			</array>
 			<key>ExcludeTargets</key>
 			<array>
 				<string>iOS-Remote</string>
@@ -3256,9 +3285,9 @@
 			<key>Type</key>
 			<string>PSToggleSwitchSpecifier</string>
 			<key>Title</key>
-			<string>Enable JitStreamer Attach</string>
+			<string>Force JIT Script</string>
 			<key>Key</key>
-			<string>JitStreamerAttach</string>
+			<string>JITForceScript</string>
 			<key>DefaultValue</key>
 			<false/>
 			<key>ExcludeTargets</key>
@@ -3269,13 +3298,24 @@
 		</dict>
 		<dict>
 			<key>Type</key>
-			<string>PSTextFieldSpecifier</string>
+			<string>PSGroupSpecifier</string>
 			<key>Title</key>
-			<string>JitStreamer IP Address</string>
-			<key>Key</key>
-			<string>JitStreamerAddress</string>
-			<key>DefaultValue</key>
-			<string>69.69.0.1</string>
+			<string>StikDebug Setup</string>
+			<key>FooterText</key>
+			<string>Install StikDebug and LocalDevVPN. Import this device's pairing file in StikDebug. Connect LocalDevVPN before you start UTM.</string>
+			<key>ExcludeTargets</key>
+			<array>
+				<string>iOS-Remote</string>
+				<string>iOS-SE</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Built-in StikJIT Setup</string>
+			<key>FooterText</key>
+			<string>Requires iOS 17.4 or later and a debuggable install. Connect LocalDevVPN first. Tap the JIT Status button in the top right of Settings and import this device's pairing file.</string>
 			<key>ExcludeTargets</key>
 			<array>
 				<string>iOS-Remote</string>

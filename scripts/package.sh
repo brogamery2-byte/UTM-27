@@ -8,7 +8,7 @@ command -v realpath >/dev/null 2>&1 || realpath() {
 BASEDIR="$(dirname "$(realpath $0)")"
 
 usage() {
-	echo "usage: $0 MODE inputXcarchive outputPath [TEAM_ID PROFILE_NAME SIGNING_METHOD HELPER_PROFILE_NAME]"
+	echo "usage: $0 MODE inputXcarchive outputPath [TEAM_ID PROFILE_NAME SIGNING_METHOD HELPER_PROFILE_NAME JIT_HELPER_PROFILE_NAME]"
 	echo "  MODE is one of:"
 	echo "          deb (Cydia DEB)"
 	echo "          ipa (unsigned IPA of full build with all entitlements)"
@@ -22,6 +22,7 @@ usage() {
 	echo "  PROFILE_NAME is only used for ipa-signed and is the name of the signing profile"
 	echo "  SIGNING_METHOD is only used for ipa-signed and is either 'development' (default) or 'app-store'"
 	echo "  HELPER_PROFILE_NAME is only used for ipa-signed and ipa-se-signed and is the name of the signing profile of the helper extension"
+	echo "  JIT_HELPER_PROFILE_NAME is only used for ipa-signed and is the name of the signing profile of the JIT helper extension"
 	exit 1
 }
 
@@ -72,11 +73,17 @@ itunes_sign() {
 	local PROFILE_NAME=$4
 	local SIGNING_METHOD=$5
 	local HELPER_PROFILE_NAME=$6
+	local JIT_HELPER_PROFILE_NAME=$7
 	local OPTIONS="/tmp/options.$$.plist"
 	local HELPER_PROFILE=
+	local JIT_HELPER_PROFILE=
 
 	if [ ! -z "$HELPER_PROFILE_NAME" ]; then
 		HELPER_PROFILE="<key>${BUNDLE_ID}.iOSHelper</key><string>${HELPER_PROFILE_NAME}</string>"
+	fi
+
+	if [ ! -z "$JIT_HELPER_PROFILE_NAME" ]; then
+		JIT_HELPER_PROFILE="<key>${BUNDLE_ID}.JITHelper</key><string>${JIT_HELPER_PROFILE_NAME}</string>"
 	fi
 
 	if [ -z "$PROFILE_NAME" -o -z "$TEAM_ID" ]; then
@@ -101,6 +108,7 @@ itunes_sign() {
 		<key>${BUNDLE_ID}</key>
 		<string>${PROFILE_NAME}</string>
 		${HELPER_PROFILE}
+		${JIT_HELPER_PROFILE}
 	</dict>
 	<key>signingStyle</key>
 	<string>manual</string>
@@ -360,7 +368,7 @@ EOL
 	if [ "$PLATFORM" != "xros" ]; then
 		codesign --force --sign - --entitlements "$FAKEENT" --timestamp=none "$BUILT_PATH"
 	fi
-	itunes_sign "$TMPINPUT" "$OUTPUT" $4 $5 $6 $7
+	itunes_sign "$TMPINPUT" "$OUTPUT" $4 $5 $6 $7 $8
 	rm -rf "$TMPINPUT"
 	;;
 ipa-remote-signed )

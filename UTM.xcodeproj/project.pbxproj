@@ -1453,6 +1453,10 @@
 		8E4C2B7A3D9F4A16B5E0C7D3 /* VMMetalViewKeyboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */; };
 		9C7E4A1B2D3F4C5E8B6A0F13 /* VMDisplayAppleScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3B9F2A1C4D4E7B8A5F0D21 /* VMDisplayAppleScreenshotTests.swift */; };
 		5C2E8F1A9D7B4C36B0A4E7D2 /* UTMAppleConfigurationAudioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A4D1E7C3B6F4D58A2C8F0E1 /* UTMAppleConfigurationAudioTests.swift */; };
+		A17A00010000000000000008 /* UTMJIT.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A00010000000000000003 /* UTMJIT.swift */; };
+		A17B00010000000000000011 /* JITHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17B00010000000000000002 /* JITHelper.swift */; };
+		A17B00010000000000000012 /* JITHelper.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = A17B00010000000000000001 /* JITHelper.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A17B00010000000000000013 /* JITStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17B00010000000000000005 /* JITStatusView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1469,6 +1473,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 84A57CB030641C6800BA5139;
 			remoteInfo = iOSHelper;
+		};
+		A17B00010000000000000041 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE550BC1225947990063E575 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A17B00010000000000000031;
+			remoteInfo = JITHelper;
 		};
 		84A57CC430641CCE00BA5139 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -1543,6 +1554,7 @@
 			dstSubfolderSpec = 16;
 			files = (
 				84A57CB830641C6800BA5139 /* iOSHelper.appex in Embed ExtensionKit Extensions */,
+				A17B00010000000000000012 /* JITHelper.appex in Embed ExtensionKit Extensions */,
 			);
 			name = "Embed ExtensionKit Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1896,6 +1908,27 @@
 			);
 			name = "Embed Libraries";
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17B00010000000000000025 /* Embed StikJIT (device only) */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework",
+			);
+			name = "Embed StikJIT (device only)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/StikJIT.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\n# StikJIT only ships an iOS device slice, so the simulator build skips the embed.\ncase \"${SDK_NAME}\" in\n    iphoneos* ) ;;\n    * )\n        echo \"Skipping StikJIT embed for ${SDK_NAME}\"\n        exit 0\n        ;;\nesac\n\nSRC=\"${SRCROOT}/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework\"\nDST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/StikJIT.framework\"\n\nif [ ! -d \"${SRC}\" ]; then\n    echo \"error: StikJIT.framework not found at ${SRC}\" >&2\n    exit 1\nfi\n\nrm -rf \"${DST}\"\nmkdir -p \"$(dirname \"${DST}\")\"\nditto \"${SRC}\" \"${DST}\"\n\nif [ \"${CODE_SIGNING_ALLOWED}\" = YES ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY}\" ]; then\n    codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"${DST}\"\nfi\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
@@ -2527,6 +2560,14 @@
 		6D2A9C4E1B8F4E7A9C3D5B21 /* VMMetalViewKeyboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMMetalViewKeyboardTests.swift; sourceTree = "<group>"; };
 		6E3B9F2A1C4D4E7B8A5F0D21 /* VMDisplayAppleScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDisplayAppleScreenshotTests.swift; sourceTree = "<group>"; };
 		9A4D1E7C3B6F4D58A2C8F0E1 /* UTMAppleConfigurationAudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMAppleConfigurationAudioTests.swift; sourceTree = "<group>"; };
+		A17A00010000000000000001 /* StikJIT.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = StikJIT.xcframework; path = Frameworks/StikJIT.xcframework; sourceTree = "<group>"; };
+		A17A00010000000000000002 /* JITHelperProtocol.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = JITHelperProtocol.h; sourceTree = "<group>"; };
+		A17A00010000000000000003 /* UTMJIT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UTMJIT.swift; sourceTree = "<group>"; };
+		A17B00010000000000000001 /* JITHelper.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = JITHelper.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A17B00010000000000000002 /* JITHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JITHelper.swift; sourceTree = "<group>"; };
+		A17B00010000000000000003 /* JITHelper-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "JITHelper-Bridging-Header.h"; sourceTree = "<group>"; };
+		A17B00010000000000000005 /* JITStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JITStatusView.swift; sourceTree = "<group>"; };
+		A17B00010000000000000006 /* StikJIT.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StikJIT.framework; path = Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2553,6 +2594,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		84A57D0630641D0000BA5139 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17B00010000000000000022 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -2997,6 +3045,16 @@
 			path = visionOS;
 			sourceTree = "<group>";
 		};
+		A17B00010000000000000061 /* JITHelper */ = {
+			isa = PBXGroup;
+			children = (
+				A17B00010000000000000002 /* JITHelper.swift */,
+				A17B00010000000000000003 /* JITHelper-Bridging-Header.h */,
+				A17A00010000000000000002 /* JITHelperProtocol.h */,
+			);
+			path = JITHelper;
+			sourceTree = "<group>";
+		};
 		84A57CC030641C9100BA5139 /* iOSHelper */ = {
 			isa = PBXGroup;
 			children = (
@@ -3063,6 +3121,7 @@
 			isa = PBXGroup;
 			children = (
 				CEA3EDEA3016810500AAA8E4 /* d3dmetal-native.framework */,
+				A17A00010000000000000001 /* StikJIT.xcframework */,
 				CEA3EDE93016810500AAA8E4 /* dxmt-native.framework */,
 				CE63B0D92F0ED4FF00C59D13 /* MoltenVK.framework */,
 				CE63B0D72F0ED4FE00C59D13 /* vulkan_kosmickrisp.framework */,
@@ -3262,6 +3321,7 @@
 				842B9F8C28CC58B700031EE7 /* UTMPatches.swift */,
 				CEE06B282B30013500A811AE /* UTMRemoteConnectView.swift */,
 				84CE3DB02904C7A100FF068B /* UTMSettingsView.swift */,
+				A17B00010000000000000005 /* JITStatusView.swift */,
 				CE2D954D24AD4F980059923A /* VMConfigNetworkPortForwardView.swift */,
 				84CF5DD2288DCE6400D01721 /* VMDisplayHostedView.swift */,
 				84018685288A3B5B0050AC51 /* VMSessionState.swift */,
@@ -3334,6 +3394,7 @@
 				FF0307532A84E3B70049979B /* QEMULauncher-InfoPlist.strings */,
 				CE50A41F2637BB200050430F /* Build.xcconfig */,
 				CE258ACC22715F8300E5A333 /* README.md */,
+				A17B00010000000000000061 /* JITHelper */,
 				CE31C242225E543A00A965DD /* Configuration */,
 				CE5F1659226138AB00F3D56B /* Services */,
 				CE2D953624AD4F980059923A /* Platform */,
@@ -3370,6 +3431,7 @@
 				CEA3EDFA30168B9000AAA8E4 /* QEMURenderServer.app */,
 				84A57CB130641C6800BA5139 /* iOSHelper.appex */,
 				84A57D0930641D0000BA5139 /* iOSHelper-SE.appex */,
+				A17B00010000000000000001 /* JITHelper.appex */,
 				83D247E634B2F02C2901FCAE /* UTMTests.xctest */,
 				5DB603DFF3214168B0E1071E /* UTMUITests.xctest */,
 				7C5D1E2F3A4B4C5D9E8F0A1B /* UTMUITests-iOS.xctest */,
@@ -3399,6 +3461,7 @@
 				CE9D197B226542FE00355E14 /* UTMProcess.m */,
 				8453DCB3278CE5410037A0DA /* UTMQemuImage.swift */,
 				84A57D0C30641D0000BA5139 /* UTMHelperProcess.swift */,
+				A17A00010000000000000003 /* UTMJIT.swift */,
 				EFC4D9A586DD424D85B2FA1C /* UTMSnapshotService.swift */,
 				F7335781A3EBC95B7BE01C90 /* UTMQemuSnapshotBackend.swift */,
 				DE6FCF9E7BD060AB81411ABC /* UTMSnapshotBackend.swift */,
@@ -3834,6 +3897,26 @@
 			productReference = 84A57CB130641C6800BA5139 /* iOSHelper.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
 		};
+		A17B00010000000000000031 /* JITHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A17B00010000000000000053 /* Build configuration list for PBXNativeTarget "JITHelper" */;
+			buildPhases = (
+				A17B00010000000000000021 /* Sources */,
+				A17B00010000000000000022 /* Frameworks */,
+				A17B00010000000000000023 /* Resources */,
+				A17B00010000000000000025 /* Embed StikJIT (device only) */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JITHelper;
+			packageProductDependencies = (
+			);
+			productName = JITHelper;
+			productReference = A17B00010000000000000001 /* JITHelper.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
 		84A57D0130641D0000BA5139 /* iOSHelper-SE */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 84A57D0230641D0000BA5139 /* Build configuration list for PBXNativeTarget "iOSHelper-SE" */;
@@ -3886,11 +3969,12 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-				CE9A353326533A52005077CF /* PBXTargetDependency */,
-				84A57CB730641C6800BA5139 /* PBXTargetDependency */,
-			);
-			name = iOS;
+							dependencies = (
+					CE9A353326533A52005077CF /* PBXTargetDependency */,
+					84A57CB730641C6800BA5139 /* PBXTargetDependency */,
+					A17B00010000000000000042 /* PBXTargetDependency */,
+				);
+				name = iOS;
 			packageProductDependencies = (
 				CE020BA624AEDEF000B44AB6 /* Logging */,
 				CE93759824BB821F0074066F /* IQKeyboardManagerSwift */,
@@ -4244,6 +4328,7 @@
 				84E3A8EF293DB37E0024A740 /* utmctl */,
 				84A57CB030641C6800BA5139 /* iOSHelper */,
 				84A57D0130641D0000BA5139 /* iOSHelper-SE */,
+				A17B00010000000000000031 /* JITHelper */,
 				E99F7EFE5343A0EF89C4579F /* UTMTests */,
 				58633E04F238450DB4E3E328 /* UTMTests-iOS */,
 				9E9D7AD421764EDC80FBEEE8 /* UTMUITests */,
@@ -4393,6 +4478,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4F6A8B0C3D5E4F7A9B1C2D3E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17B00010000000000000023 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -4642,6 +4734,8 @@
 				7591FABAADBC2544E9F0F37B /* VMConfigQEMUCommandLineView.swift in Sources */,
 				7EFF134EA0581C7A4CBBBAF5 /* VMConfigQEMUArgumentsView.swift in Sources */,
 				84A57D0D30641D0000BA5139 /* UTMHelperProcess.swift in Sources */,
+				A17A00010000000000000008 /* UTMJIT.swift in Sources */,
+				A17B00010000000000000013 /* JITStatusView.swift in Sources */,
 				CE2D926A24AD46670059923A /* VMDisplayMetalViewController+Pointer.h in Sources */,
 				CE231D462BDDFD03006D6DC3 /* UTMDonateStore.swift in Sources */,
 				84C4D9022880CA8A00EC3B2B /* VMSettingsAddDeviceMenuView.swift in Sources */,
@@ -5485,6 +5579,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A17B00010000000000000021 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A17B00010000000000000011 /* JITHelper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -5557,6 +5659,12 @@
 			name = iOS;
 			target = CE2D926824AD46670059923A /* iOS */;
 			targetProxy = 6B8C0D2E5F7A4B9C1D3E4F5A /* PBXContainerItemProxy */;
+		};
+		A17B00010000000000000042 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = A17B00010000000000000031 /* JITHelper */;
+			targetProxy = A17B00010000000000000041 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -6019,6 +6127,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = Platform/iOS/Info.plist;
+				OTHER_LDFLAGS = "$(inherited) -Wl,-framework,IOKit";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -6058,6 +6167,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = Platform/iOS/Info.plist;
+				OTHER_LDFLAGS = "$(inherited) -Wl,-framework,IOKit";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -6770,6 +6880,90 @@
 			};
 			name = Debug;
 		};
+		A17B00010000000000000051 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CODE_SIGN_IDENTITY = "$(CODE_SIGN_IDENTITY_IOS:default=Apple Development)";
+				CODE_SIGN_STYLE = "$(CODE_SIGN_STYLE_IOS:default=)";
+				EX_ENABLE_EXTENSION_POINT_GENERATION = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/Frameworks/StikJIT.xcframework/ios-arm64",
+				);
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = JITHelper;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Turing Software, LLC. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = "$(inherited) -framework StikJIT";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UTM_HOST_BUNDLE_IDENTIFIER).JITHelper";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(PROVISIONING_PROFILE_SPECIFIER_JIT_HELPER:default=)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "JITHelper/JITHelper-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UTM_HOST_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_PREFIX:default=com.utmapp).UTM";
+			};
+			name = Debug;
+		};
+		A17B00010000000000000052 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CODE_SIGN_IDENTITY = "$(CODE_SIGN_IDENTITY_IOS:default=Apple Development)";
+				CODE_SIGN_STYLE = "$(CODE_SIGN_STYLE_IOS:default=)";
+				EX_ENABLE_EXTENSION_POINT_GENERATION = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/Frameworks/StikJIT.xcframework/ios-arm64",
+				);
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = JITHelper;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Turing Software, LLC. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = "$(inherited) -framework StikJIT";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(UTM_HOST_BUNDLE_IDENTIFIER).JITHelper";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(PROVISIONING_PROFILE_SPECIFIER_JIT_HELPER:default=)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "JITHelper/JITHelper-Bridging-Header.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UTM_HOST_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_PREFIX:default=com.utmapp).UTM";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -6913,6 +7107,15 @@
 			buildConfigurations = (
 				9E1F3A5B8C0D4E2F4A6B7C8D /* Release */,
 				8D0E2F4A7B9C4D1E3F5A6B7C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A17B00010000000000000053 /* Build configuration list for PBXNativeTarget "JITHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A17B00010000000000000051 /* Debug */,
+				A17B00010000000000000052 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
