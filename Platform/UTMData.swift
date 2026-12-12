@@ -1192,47 +1192,6 @@ enum AlertItem: Identifiable {
         }
     }
 #endif
-
-    // MARK - JitStreamer
-
-#if os(iOS) || os(visionOS)
-    func jitStreamerAttach() async throws {
-        let urlString = String(
-            format: "http://%@/attach/%ld/",
-            UserDefaults.standard.string(forKey: "JitStreamerAddress") ?? "",
-            getpid()
-        )
-        if let url = URL(string: urlString) {
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.httpBody = "".data(using: .utf8)
-            var attachError: Error?
-            do {
-                let (data, _) = try await URLSession.shared.data(for: request)
-                let attachResponse = try JSONDecoder().decode(AttachResponse.self, from: data)
-                if !attachResponse.success {
-                    attachError = String.localizedStringWithFormat(NSLocalizedString("Failed to attach to JitStreamer:\n%@", comment: "ContentView"), attachResponse.message)
-                } else {
-                    Main.jitAvailable = true
-                }
-            } catch is DecodingError {
-                throw UTMDataError.jitStreamerDecodeFailed
-            } catch {
-                throw UTMDataError.jitStreamerAttachFailed
-            }
-            if let attachError = attachError {
-                throw attachError
-            }
-        } else {
-            throw UTMDataError.jitStreamerUrlInvalid(urlString)
-        }
-    }
-
-    private struct AttachResponse: Decodable {
-        var message: String
-        var success: Bool
-    }
-#endif
 }
 
 // MARK: - Errors
@@ -1246,9 +1205,6 @@ enum UTMDataError: Error {
     case importParseFailed
     case altServerNotFound
     case altJitError(String)
-    case jitStreamerDecodeFailed
-    case jitStreamerAttachFailed
-    case jitStreamerUrlInvalid(String)
     case notImplemented
     case reconnectFailed
     case driveHasSnapshots
@@ -1275,12 +1231,6 @@ extension UTMDataError: LocalizedError {
             return NSLocalizedString("Cannot find AltServer for JIT enable. You cannot run VMs until JIT is enabled.", comment: "UTMData")
         case .altJitError(let message):
             return String.localizedStringWithFormat(NSLocalizedString("AltJIT error: %@", comment: "UTMData"), message)
-        case .jitStreamerDecodeFailed:
-            return NSLocalizedString("Failed to decode JitStreamer response.", comment: "UTMData")
-        case .jitStreamerAttachFailed:
-            return NSLocalizedString("Failed to attach to JitStreamer.", comment: "UTMData")
-        case .jitStreamerUrlInvalid(let urlString):
-            return String.localizedStringWithFormat(NSLocalizedString("Invalid JitStreamer attach URL:\n%@", comment: "UTMData"), urlString)
         case .notImplemented:
             return NSLocalizedString("This functionality is not yet implemented.", comment: "UTMData")
         case .reconnectFailed:

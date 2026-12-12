@@ -3283,21 +3283,6 @@
 		</dict>
 		<dict>
 			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
-			<key>Title</key>
-			<string>Force JIT Script</string>
-			<key>Key</key>
-			<string>JITForceScript</string>
-			<key>DefaultValue</key>
-			<false/>
-			<key>ExcludeTargets</key>
-			<array>
-				<string>iOS-Remote</string>
-				<string>iOS-SE</string>
-			</array>
-		</dict>
-		<dict>
-			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
 			<string>StikDebug Setup</string>

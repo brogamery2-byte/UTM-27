@@ -23,7 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// JIT is enabled from a separate app extension because a process cannot attach a debugger to itself.
 @protocol JITHelperProtocol <NSObject>
 
-- (void)enableJIT:(int32_t)pid pairingData:(NSData *)pairingData forceScript:(BOOL)forceScript completion:(void (^)(BOOL success, NSString * _Nullable message))completion;
+- (void)enableJIT:(int32_t)pid pairingData:(NSData *)pairingData completion:(void (^)(BOOL success, NSString * _Nullable message))completion;
 
 - (void)terminate;
 

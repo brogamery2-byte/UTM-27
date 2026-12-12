@@ -23,6 +23,7 @@ usage() {
 	echo "  SIGNING_METHOD is only used for ipa-signed and is either 'development' (default) or 'app-store'"
 	echo "  HELPER_PROFILE_NAME is only used for ipa-signed and ipa-se-signed and is the name of the signing profile of the helper extension"
 	echo "  JIT_HELPER_PROFILE_NAME is only used for ipa-signed and is the name of the signing profile of the JIT helper extension"
+	echo "          it is required when the archive contains JITHelper.appex"
 	exit 1
 }
 
@@ -84,6 +85,10 @@ itunes_sign() {
 
 	if [ ! -z "$JIT_HELPER_PROFILE_NAME" ]; then
 		JIT_HELPER_PROFILE="<key>${BUNDLE_ID}.JITHelper</key><string>${JIT_HELPER_PROFILE_NAME}</string>"
+	elif [ ! -z "$(find "$INPUT/Products/Applications" -name 'JITHelper.appex' -type d 2>/dev/null)" ]; then
+		echo "Error: the archive contains JITHelper.appex but no profile was given for it."
+		echo "Pass the JITHelper profile name as the 8th argument (JIT_HELPER_PROFILE_NAME)."
+		exit 1
 	fi
 
 	if [ -z "$PROFILE_NAME" -o -z "$TEAM_ID" ]; then

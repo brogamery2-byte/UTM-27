@@ -228,7 +228,6 @@ final class UTMJITController {
         guard let pairingData = try? Data(contentsOf: Self.pairingFileURL) else {
             throw UTMJITError.missingPairingFile
         }
-        let forceScript = UserDefaults.standard.bool(forKey: "JITForceScript")
         let helper: UTMHelperProcess
         do {
             helper = try await UTMHelperProcess.launchJIT()
@@ -243,7 +242,7 @@ final class UTMJITController {
                     continuation.resume(throwing: UTMJITError.helperUnavailable)
                     return
                 }
-                proxy.enableJIT(getpid(), pairingData: pairingData, forceScript: forceScript) { success, message in
+                proxy.enableJIT(getpid(), pairingData: pairingData) { success, message in
                     if success {
                         continuation.resume()
                     } else {

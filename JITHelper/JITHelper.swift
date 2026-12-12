@@ -58,7 +58,7 @@ final class JITHelperService: NSObject, JITHelperProtocol {
         self.connection = connection
     }
 
-    func enableJIT(_ pid: Int32, pairingData: Data, forceScript: Bool, completion: @escaping (Bool, String?) -> Void) {
+    func enableJIT(_ pid: Int32, pairingData: Data, completion: @escaping (Bool, String?) -> Void) {
 #if os(iOS) && !targetEnvironment(simulator)
         jitQueue.async {
             let fileManager = FileManager.default
@@ -80,7 +80,6 @@ final class JITHelperService: NSObject, JITHelperProtocol {
                                       pairingFile: temporaryFile,
                                       ddiPaths: paths,
                                       script: .universal,
-                                      forceScript: forceScript,
                                       progress: { message in
                     NSLog("StikJIT: %@", message)
                 })
