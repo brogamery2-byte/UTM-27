@@ -1,0 +1,32 @@
+name: Fetch job log
+on:
+  push:
+    branches:
+      - 'freebuff/**'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  fetch:
+    name: Fetch failed job log
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download and print error window
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        JOB_ID: 150664082156
+      run: |
+        curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
+          -H "Accept: application/vnd.github+json" \
+          "https://api.github.com/repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" -o job.log || true
+        ls -l job.log
+        if [ "$(head -c 2 job.log | od -An -tx1 | tr -d ' \n')" = "1f8b" ]; then
+          gunzip -c job.log > job.txt
+        else
+          cp job.log job.txt
+        fi
+        wc -l job.txt
+        echo '===== matches ====='
+        grep -n -E '##\[error\]|error:|Error [0-9]|FAILED|failed' job.txt | tail -60 || true
+        echo '===== last 250 lines ====='
+        tail -250 job.txt || true
