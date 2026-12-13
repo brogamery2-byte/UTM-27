@@ -19,14 +19,16 @@ jobs:
         curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
           -H "Accept: application/vnd.github+json" \
           "https://api.github.com/repos/${{ github.repository }}/actions/jobs/${JOB_ID}/logs" -o job.log || true
-        ls -l job.log
         if [ "$(head -c 2 job.log | od -An -tx1 | tr -d ' \n')" = "1f8b" ]; then
           gunzip -c job.log > job.txt
         else
           cp job.log job.txt
         fi
         wc -l job.txt
-        echo '===== matches ====='
-        grep -n -E '##\[error\]|error:|Error [0-9]|FAILED|failed' job.txt | tail -60 || true
-        echo '===== last 250 lines ====='
-        tail -250 job.txt || true
+        LN=$(grep -n '##\[error\]' job.txt | head -1 | cut -d: -f1 || true)
+        echo "error marker line: $LN"
+        if [ -n "$LN" ]; then
+          sed -n "$((LN-100)),$((LN+2))p" job.txt | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //'
+        fi
+        echo '===== last 40 lines, commands shown ====='
+        tail -40 job.txt | cat -v | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //'
