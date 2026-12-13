@@ -104,7 +104,7 @@ jobs:
           # the image may not have cmake as a Homebrew formula, and that is fine
           brew uninstall cmake || true
           brew install bison pkg-config gettext glib-utils libgpg-error nasm make meson cmake
-          brew install llvm spirv-llvm-translator libxcb libxrandr
+          brew install llvm spirv-tools spirv-llvm-translator libxcb libxrandr
           python3 -m pip install --break-system-packages --user six pyparsing pyyaml setuptools distlib mako
           gem install --user-install xcpretty
           rm -f /usr/local/lib/pkgconfig/*.pc
